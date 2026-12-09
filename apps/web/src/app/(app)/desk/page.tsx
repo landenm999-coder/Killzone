@@ -1,3 +1,12 @@
+import { Suspense } from 'react';
+import { DeskView } from '@/features/desk/DeskView';
+
+export const metadata = { title: 'Desk' };
+
 export default function DeskPage() {
-  return <div className="p-4 text-muted">Desk</div>;
+  return (
+    <Suspense>
+      <DeskView />
+    </Suspense>
+  );
 }

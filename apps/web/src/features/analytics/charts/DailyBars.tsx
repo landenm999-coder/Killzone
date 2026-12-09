@@ -75,7 +75,7 @@ export function DailyBars({ data, fmt, height = 140, idle, label, onSelect, clas
             <line x1={0} x2={plotW} y1={px(y0)} y2={px(y0)} stroke="var(--line-strong)" />
             {data.map((d, i) =>
               i % geo.every === 0 ? (
-                <text key={d.key} x={geo.step * i + geo.step / 2} y={H - 5} textAnchor="middle" className="num" fontSize={11} fill="var(--faint)">
+                <text key={d.key} x={i === 0 ? 2 : geo.step * i + geo.step / 2} y={H - 5} textAnchor={i === 0 ? 'start' : 'middle'} className="num" fontSize={11} fill="var(--faint)">
                   {d.label}
                 </text>
               ) : null,

@@ -134,11 +134,11 @@ export function TradeDrawer({ trade, order, onNavigate, onClose, onEdit, account
 
       <div className="flex flex-col gap-3 px-4 py-3 hairline-t">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="label-caps mr-1 w-16">Setup</span>
+          <span className="label-caps mr-1 w-20 shrink-0">Setup</span>
           {t.setupTag ? <Badge tone="neutral">{t.setupTag}</Badge> : <span className="text-12 text-faint">Untagged</span>}
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="label-caps mr-1 w-16">Model</span>
+          <span className="label-caps mr-1 w-20 shrink-0">Model</span>
           {matchedSetupId ? (
             <>
               <Badge tone="accent">{matchedVia === 'linked' ? 'Linked setup' : 'Matched setup'}</Badge>
@@ -151,11 +151,11 @@ export function TradeDrawer({ trade, order, onNavigate, onClose, onEdit, account
           )}
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="label-caps mr-1 w-16">Mistakes</span>
+          <span className="label-caps mr-1 w-20 shrink-0">Mistakes</span>
           {t.mistakes?.length ? t.mistakes.map((m) => <Badge key={m} tone="bear">{m}</Badge>) : <span className="text-12 text-faint">None</span>}
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="label-caps mr-1 w-16">Execution</span>
+          <span className="label-caps mr-1 w-20 shrink-0">Execution</span>
           <RatingBars value={t.rating} />
           {t.rating ? <span className="num text-12 text-muted">{t.rating}/5</span> : null}
         </div>

@@ -238,7 +238,8 @@ function simulate(
         ev(i, 'invalidated', `Closed beyond the sweep extreme ${px(extreme)} before arming`, b.c);
         break;
       }
-      zone = findZone(tfc, sw, i, bear);
+      // FVG preferred; the leg's own gap confirms one bar after the break, so IFVG waits one bar.
+      zone = findZone(tfc, sw, i, bear, i > sim.shiftIdx);
       if (!zone && i - sim.shiftIdx >= cfg.maxBarsToArm && setup.shift) {
         zone = { kind: 'BOS_RETEST', top: setup.shift.level, bottom: setup.shift.level, refId: setup.shift.id };
       }
@@ -350,7 +351,7 @@ function simulate(
  *     The largest gap wins (most displacement); ties → the latest.
  *  2. Else an opposite FVG the leg closed through (IFVG, now flipped polarity).
  */
-function findZone(tfc: TfCtx, sw: SweepEx, i: number, bear: boolean): { kind: EntryZoneKind; top: number; bottom: number; refId: string } | null {
+function findZone(tfc: TfCtx, sw: SweepEx, i: number, bear: boolean, allowIfvg: boolean): { kind: EntryZoneKind; top: number; bottom: number; refId: string } | null {
   const want = bear ? 'bear' : 'bull';
   let best: FvgEx | null = null;
   const fvgs = tfc.fvgs;
@@ -368,6 +369,7 @@ function findZone(tfc: TfCtx, sw: SweepEx, i: number, bear: boolean): { kind: En
     if (!best || f.size > best.size || (f.size === best.size && f.idx > best.idx)) best = f;
   }
   if (best) return { kind: 'FVG', top: best.top, bottom: best.bottom, refId: best.id };
+  if (!allowIfvg) return null;
 
   const inv = tfc.inversions;
   let ib: FvgEx | null = null;

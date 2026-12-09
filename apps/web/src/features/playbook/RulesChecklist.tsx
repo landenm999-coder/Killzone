@@ -102,7 +102,7 @@ export function RulesChecklist({ rules, day, onSave }: { rules: string[]; day: s
           {rules.map((r, i) => (
             <li key={`${i}-${r}`} className="px-3 py-1.5 hairline-b last:shadow-none">
               <Checkbox
-                className="items-start text-13 [&>span]:mt-[3px]"
+                className="items-start text-13 [&>span:first-child]:mt-[3px]"
                 checked={checked.includes(i)}
                 onChange={(on) => setChecked((c) => (on ? [...new Set([...c, i])] : c.filter((x) => x !== i)))}
                 label={<span className={checked.includes(i) ? 'text-muted' : 'text-text'}>{r}</span>}

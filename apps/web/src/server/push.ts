@@ -1,5 +1,5 @@
 /** Web Push fan-out (VAPID, `web-push`). */
-import webpush from 'web-push';
+import { sendNotification, setVapidDetails } from 'web-push';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { serverEnv } from './env';
 
@@ -19,7 +19,7 @@ let configured = false;
 function ensureVapid(): void {
   if (configured) return;
   if (!serverEnv.vapidPublic || !serverEnv.vapidPrivate) throw new Error('VAPID keys are not configured');
-  webpush.setVapidDetails(serverEnv.vapidSubject, serverEnv.vapidPublic, serverEnv.vapidPrivate);
+  setVapidDetails(serverEnv.vapidSubject, serverEnv.vapidPublic, serverEnv.vapidPrivate);
   configured = true;
 }
 
@@ -41,7 +41,7 @@ export async function pushToUser(db: SupabaseClient, userId: string, payloads: P
   const gone: string[] = [];
   await Promise.all(subs.flatMap((s) => payloads.map(async (p) => {
     try {
-      await webpush.sendNotification({ endpoint: s.endpoint, keys: s.keys }, JSON.stringify(p), { TTL: 300, urgency: 'high', timeout: 4000 });
+      await sendNotification({ endpoint: s.endpoint, keys: s.keys }, JSON.stringify(p), { TTL: 300, urgency: 'high', timeout: 4000 });
       sent++;
     } catch (e) {
       const code = (e as { statusCode?: number }).statusCode;

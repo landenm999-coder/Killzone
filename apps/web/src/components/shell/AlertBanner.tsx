@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Alert } from '@kz/core';
 import { Badge, Button, IconButton, QualityBadge, cn, fmtPrice, fmtTime } from '@/components/ui';
-import { ALERT_KIND_LABEL, alertTone } from './AlertList';
+import { ALERT_KIND_LABEL, alertTitle, alertTone } from './AlertList';
 import { markRead, useLatestAlert, useSettings, useSnapshot } from './runtime';
 import { playAlertTone, unlockAudio } from './sound';
 
@@ -76,7 +76,7 @@ export function AlertBanner() {
         <div className="min-w-0 flex-1">
           <p className="truncate text-13 font-medium">
             {shown.root ? <span className="num mr-1.5 text-muted">{shown.root}</span> : null}
-            {shown.title}
+            {alertTitle(shown)}
           </p>
           <p className="truncate text-12 text-muted">{shown.body}</p>
         </div>

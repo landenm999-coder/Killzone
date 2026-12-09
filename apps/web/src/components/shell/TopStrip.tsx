@@ -20,7 +20,7 @@ import {
 } from '@/components/ui';
 import { useNow } from '@/hooks/useNow';
 import * as live from '@/lib/live';
-import { currentSession, nextKillzone, marketClosed } from '@/features/desk/sessions';
+import { currentSession, nextKillzone, marketClosed, SESSION_SHORT } from '@/features/desk/sessions';
 import { useInstrument } from './instrument';
 import { AlertRow, AlertsEmpty } from './AlertList';
 import { markRead, useAlerts, useDayRisk, useQuote, useSessions, useSnapshot } from './runtime';
@@ -50,7 +50,7 @@ function QuoteCell({ root }: { root: Root }) {
       aria-pressed={active}
       aria-label={`${root} ${q.last ? q.last.c.toFixed(2) : 'loading'}. Show on chart`}
       className={cn(
-        'group relative flex h-full shrink-0 items-center gap-2 px-3 text-left transition-colors duration-[var(--dur)] hover:bg-hover',
+        'group relative flex h-full shrink-0 items-center gap-1.5 px-2.5 text-left sm:gap-2 sm:px-3 transition-colors duration-[var(--dur)] hover:bg-hover',
       )}
     >
       <span aria-hidden className={cn('absolute inset-x-3 bottom-0 h-[2px] rounded-t-full bg-text transition-opacity', active ? 'opacity-100' : 'opacity-0')} />
@@ -62,7 +62,8 @@ function QuoteCell({ root }: { root: Root }) {
             <Delta value={chg} size={12} />
             <Delta value={pct} unit="pct" size={11} className="opacity-80" />
           </span>
-          <QualityBadge quality={q.quality} compact noTooltip />
+          <QualityBadge quality={q.quality} compact noTooltip className="max-sm:hidden" />
+          <QualityBadge quality={q.quality} dotOnly noTooltip className="sm:hidden" />
         </>
       ) : (
         <Skeleton className="h-3 w-24" />
@@ -91,7 +92,7 @@ function BiasCell() {
               <span className="text-muted">{r}</span>
               {m ? (
                 <span className={cn('font-medium', m.cls)}>
-                  <span aria-hidden className="mr-0.5 text-[9px]">{m.glyph}</span>
+                  <span aria-hidden className="mr-1 text-[9px]">{m.glyph}</span>
                   {m.word}
                 </span>
               ) : (
@@ -120,13 +121,13 @@ function SessionCell({ compact }: { compact?: boolean }) {
       ) : cur ? (
         <span className="flex items-center gap-1.5 text-12">
           <span aria-hidden className={cn('h-1.5 w-1.5 rounded-full', cur.killzone ? 'animate-pulse-soft bg-text' : 'bg-faint')} />
-          <span className="font-medium">{cur.label}</span>
+          <span className="font-medium">{compact ? SESSION_SHORT[cur.name] : cur.label}</span>
           <span className="num text-muted">{fmtCountdown(cur.end - now)}</span>
         </span>
       ) : next ? (
         <span className="flex items-center gap-1.5 text-12 text-muted">
           {compact ? null : <span>Next</span>}
-          <span className="font-medium text-text">{next.label}</span>
+          <span className="font-medium text-text">{compact ? SESSION_SHORT[next.name] : next.label}</span>
           <span className="num">{fmtCountdown(next.start - now)}</span>
         </span>
       ) : null}

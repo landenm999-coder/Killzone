@@ -103,7 +103,7 @@ export function RiskPanel({ account, accounts, report: r, onSelectAccount, onEdi
             <Select
               size="sm"
               aria-label="Active account"
-              className="w-36"
+              className="w-48"
               value={account.id}
               onChange={onSelectAccount}
               options={accounts.map((a) => ({ value: a.id, label: a.name }))}
@@ -198,7 +198,7 @@ export function RiskPanel({ account, accounts, report: r, onSelectAccount, onEdi
           off={!rules.flatBy}
           meter={
             r.flatByMinutesLeft !== undefined ? (
-              <Meter value={Math.max(0, 600 - Math.max(0, r.flatByMinutesLeft))} max={600} tone={r.flatByMinutesLeft <= 15 ? 'warn' : 'text'} label="Time to flat-by" size="md" />
+              <Meter value={Math.max(0, 60 - Math.max(0, r.flatByMinutesLeft))} max={60} tone={r.flatByMinutesLeft <= 15 ? 'warn' : 'text'} label="Last hour before flat-by" size="md" />
             ) : (
               <div className="h-1.5 rounded-full bg-raised" />
             )

@@ -92,12 +92,25 @@ export function buildModel(a: BuildArgs): OverlayModel {
   const focus = setupsAll.find((s) => s.id === a.focusSetupId) ?? null;
 
   const levels: OvLevel[] = [];
-  for (const l of snap?.levels ?? []) {
-    if (l.root !== root || l.kind === 'SWING_H' || l.kind === 'SWING_L') continue;
-    if (l.formedAt > asOf) continue;
+  const sweptCutoff = last - 6 * 3_600_000;
+  const RANK: Partial<Record<LevelKind, number>> = { PWH: 0, PWL: 0, PDH: 1, PDL: 1, ASIA_H: 2, ASIA_L: 2, LON_H: 2, LON_L: 2, NY_H: 3, NY_L: 3 };
+  const rank = (k: LevelKind) => RANK[k] ?? 5;
+  const lv = [...(snap?.levels ?? [])]
+    .filter((l) => l.root === root && l.kind !== 'SWING_H' && l.kind !== 'SWING_L' && l.formedAt <= asOf)
+    // Day/session levels before equal highs/lows so de-duplication keeps the named one.
+    .sort((x, y) => rank(x.kind) - rank(y.kind));
+  for (const l of lv) {
     const sweptAt = l.sweptAt !== undefined && l.sweptAt <= asOf ? l.sweptAt : undefined;
-    // Drop old swept levels that ended before the data window.
-    if (sweptAt !== undefined && sweptAt < first) continue;
+    const isFocusLevel = focus?.sweep.level.id === l.id;
+    // Only recently swept levels are worth drawing; older ones are history.
+    if (sweptAt !== undefined && sweptAt < Math.max(first, sweptCutoff) && !isFocusLevel) continue;
+    if (sweptAt === undefined && !isFocusLevel) {
+      const dup = levels.find((x) => !x.swept && !x.ref && l.side !== 'none' && Math.abs(x.price - l.price) < 1);
+      if (dup) {
+        if (rank(l.kind) < 5 && !dup.label.includes(LEVEL_LABEL[l.kind])) dup.label = `${dup.label} · ${LEVEL_LABEL[l.kind]}`;
+        continue;
+      }
+    }
     levels.push({
       id: l.id,
       label: LEVEL_LABEL[l.kind],
@@ -106,7 +119,7 @@ export function buildModel(a: BuildArgs): OverlayModel {
       i1: sweptAt !== undefined ? idx(sweptAt) : null,
       swept: sweptAt !== undefined,
       ref: l.side === 'none',
-      highlight: focus?.sweep.level.id === l.id,
+      highlight: isFocusLevel,
     });
   }
 
@@ -121,37 +134,42 @@ export function buildModel(a: BuildArgs): OverlayModel {
     return best ? coarser.filter((x) => x.tf === best) : [];
   };
 
-  const recentFrom = last - 400 * step;
+  const recentFrom = last - 240 * step;
   const zoneRef = focus?.entryZone?.refId;
   const fvgs: OvFvg[] = pickTf(snap?.fvgs ?? [])
-    .filter((f) => within(f.confirmedAt) && (f.t >= recentFrom || f.id === zoneRef) && f.t >= first)
-    .slice(-60)
+    .filter((f) => within(f.confirmedAt) && f.t >= first && (f.t >= recentFrom || f.id === zoneRef))
     .map((f) => {
       const inv = f.invertedAt !== undefined && f.invertedAt <= asOf ? f.invertedAt : undefined;
+      const touch = f.touchedAt !== undefined && f.touchedAt <= asOf ? f.touchedAt : undefined;
+      // A gap extends right until price trades back into it.
+      const end = inv ?? touch;
       return {
+        id: f.id,
         i0: idx(f.t),
-        i1: inv !== undefined ? idx(inv) : null,
+        i1: end !== undefined ? Math.max(idx(end), idx(f.t) + 2) : null,
         top: f.top,
         bottom: f.bottom,
         ce: f.ce,
         bull: f.dir === 'bull',
-        touched: f.touchedAt !== undefined && f.touchedAt <= asOf,
+        touched: touch !== undefined,
         inverted: inv !== undefined,
         highlight: f.id === zoneRef,
       };
     })
-    // Fully mitigated old gaps are noise; keep the recent ones and the focused zone.
-    .filter((f) => !f.inverted || f.highlight || (f.i1 ?? 0) > n - 1 - 120);
+    .filter((f) => f.highlight || !f.inverted)
+    .filter((f, i, a) => f.highlight || f.i1 === null || i >= a.length - 14)
+    .map(({ id: _id, ...f }) => f);
 
   const swings: OvSwing[] = pickTf(snap?.swings ?? [])
     .filter((s) => within(s.confirmedAt) && s.t >= first)
-    .slice(-160)
+    .filter((sw) => sw.t >= last - 200 * step)
+    .slice(-60)
     .map((s) => ({ i: idx(s.t), price: s.price, high: s.type === 'H' }));
 
   const focusShift = focus?.shift?.id;
   const breaks: OvBreak[] = pickTf(snap?.breaks ?? [])
-    .filter((b) => within(b.t) && b.t >= first && (b.t >= recentFrom || b.id === focusShift))
-    .slice(-40)
+    .filter((b) => within(b.t) && b.t >= first && (b.t >= last - 160 * step || b.id === focusShift))
+    .slice(-14)
     .map((b) => ({ i0: idx(b.swingT), i1: idx(b.t), level: b.level, bull: b.dir === 'bull', mss: b.kind === 'MSS', highlight: b.id === focusShift }));
   if (focus?.shift && !breaks.some((b) => b.highlight) && within(focus.shift.t)) {
     const b = focus.shift;
@@ -173,7 +191,8 @@ export function buildModel(a: BuildArgs): OverlayModel {
       stop: s.stop,
       targets: s.targets.slice(0, 2).map((t) => ({ price: t.price, label: t.label })),
       i0: idx(armedAt),
-      i1: s.closedAt !== undefined && s.closedAt <= asOf ? idx(s.closedAt) + 1 : null,
+      // Position-tool box: at least ~20 bars wide so short-lived setups still read.
+      i1: s.closedAt !== undefined && s.closedAt <= asOf ? Math.max(idx(s.closedAt) + 1, idx(armedAt) + 20) : null,
       rr: s.rr,
       stage: STAGE_LABEL[s.stage],
       zone: s.entryZone ? { top: s.entryZone.top, bottom: s.entryZone.bottom } : undefined,

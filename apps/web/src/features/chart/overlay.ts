@@ -199,8 +199,9 @@ class BackgroundRenderer implements IPrimitivePaneRenderer {
             ctx.strokeRect(Math.round(l) + 0.5, Math.round(yh) + 0.5, Math.round(r - l), Math.round(yl - yh));
             ctx.font = FONT_SANS;
             ctx.fillStyle = alpha(tk.text, 0.55);
-            ctx.textBaseline = 'bottom';
-            if (r - l > 30) ctx.fillText(s.label, Math.max(l + 4, 4), yh - 3);
+            const inside = yh < 34;
+            ctx.textBaseline = inside ? 'top' : 'bottom';
+            if (r - l > 30) ctx.fillText(s.label, Math.max(l + 4, 4), inside ? yh + 4 : yh - 3);
           }
         }
       }
@@ -216,7 +217,7 @@ class BackgroundRenderer implements IPrimitivePaneRenderer {
           const yb = c.y(f.bottom);
           if (yt === null || yb === null) continue;
           const col = f.bull ? tk.bull : tk.bear;
-          const a = f.inverted ? 0.06 : f.highlight ? 0.22 : f.touched ? 0.1 : 0.15;
+          const a = f.inverted ? 0.05 : f.highlight ? 0.22 : f.touched ? 0.08 : 0.13;
           ctx.fillStyle = alpha(col, a);
           ctx.fillRect(x0 - half, yt, x1 - x0 + half, yb - yt);
           if (f.highlight) {
@@ -297,8 +298,22 @@ class TopRenderer implements IPrimitivePaneRenderer {
             hline(ctx, x0, W, y, alpha(tk.muted, 0.5), [1, 3]);
             labels.push({ y, text: l.label, fg: tk.muted, bg: tk.bg, prio: 0 });
           } else if (l.swept) {
-            hline(ctx, x0, x1, y, alpha(tk.muted, 0.55), [4, 3]);
-            labels.push({ y, text: `${l.label}`, fg: alpha(tk.muted, 0.9), bg: tk.bg, strike: true, prio: 1 });
+            // Swept: dashed up to the sweep, small struck label where it was taken.
+            hline(ctx, x0, x1, y, alpha(tk.muted, l.highlight ? 0.9 : 0.5), [4, 3]);
+            if (x1 > 0 && x1 < W - 40) {
+              ctx.font = FONT;
+              const tw = ctx.measureText(l.label).width;
+              const lx = x1 + 4;
+              ctx.fillStyle = alpha(tk.muted, l.highlight ? 1 : 0.8);
+              ctx.textBaseline = 'middle';
+              ctx.fillText(l.label, lx, y);
+              ctx.strokeStyle = ctx.fillStyle;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(lx - 1, Math.round(y) + 0.5);
+              ctx.lineTo(lx + tw + 1, Math.round(y) + 0.5);
+              ctx.stroke();
+            }
           } else {
             hline(ctx, x0, W, y, alpha(tk.text, l.highlight ? 0.85 : 0.42), [], 1);
             labels.push({

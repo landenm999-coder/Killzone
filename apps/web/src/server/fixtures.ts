@@ -72,12 +72,26 @@ export async function loadDemoMarket(): Promise<DemoMarketPayload | null> {
     } catch { /* skip unreadable / non-bar fixtures */ }
   }
   if (nq.length < 100 || es.length < 100) return null;
-  const NQ = sortDedupe(nq);
-  const ES = sortDedupe(es);
-  // Replay the trading day of the preferred entry (demo: true), else the latest day.
+  // Replay day: an explicit demo entry, else the best planted NY-session setup (won, SMT preferred), else the latest day.
+  const m = (Array.isArray(manifest) ? {} : manifest) as { plants?: Array<Record<string, unknown>> };
   const demoEntry = entries.find((e) => e && typeof e === 'object' && (e.demo === true || e.default === true));
-  const date = (demoEntry?.date as string | undefined) ?? tradingDate(NQ[NQ.length - 1].t);
-  const [y, m, d] = date.split('-').map(Number);
+  const nyPlants = (m.plants ?? []).filter((p) => {
+    const et = String(p.sweepEt ?? '');
+    const hhmm = et.slice(11, 16);
+    return p.flaggedByDefault !== false && hhmm >= '09:00' && hhmm < '15:30' && (p.expected as { final?: string } | undefined)?.final === 'won';
+  });
+  nyPlants.sort((a, b) => Number(!!b.smt) - Number(!!a.smt));
+  const date = (demoEntry?.date as string | undefined) ?? (demoEntry?.tradingDate as string | undefined) ??
+    (nyPlants[0]?.tradingDate as string | undefined) ?? tradingDate(nq[nq.length - 1].t);
+  const [y, m2, d] = date.split('-').map(Number);
+  const prev = new Date(Date.UTC(y, m2 - 1, d - 1));
+  const dayEnd = etToUtc(y, m2, d, 17, 0);
+  const histFrom = etToUtc(prev.getUTCFullYear(), prev.getUTCMonth() + 1, prev.getUTCDate(), 18, 0) - 10 * 86_400_000;
+  const NQ = sortDedupe(nq).filter((b) => b.t >= histFrom && b.t < dayEnd);
+  const ES = sortDedupe(es).filter((b) => b.t >= histFrom && b.t < dayEnd);
+  if (NQ.length < 100 || ES.length < 100) return null;
+  const replayStart = etToUtc(y, m2, d, 8, 45);
+  const replayEnd = etToUtc(y, m2, d, 16, 0);
   const compact = (bs: Bar[]) => bs.map((b) => [b.t, b.o, b.h, b.l, b.c, b.v] as [number, number, number, number, number, number]);
-  return { label: `fixture ${date}`, replayStart: etToUtc(y, m, d, 8, 45), replayEnd: etToUtc(y, m, d, 16, 0), bars: { NQ: compact(NQ), ES: compact(ES) } };
+  return { label: `fixture ${date}`, replayStart, replayEnd, bars: { NQ: compact(NQ), ES: compact(ES) } };
 }

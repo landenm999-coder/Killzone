@@ -13,13 +13,13 @@ export function BreakdownTable({ rows, empty = 'Nothing in this period.', limit 
   return (
     <table className="w-full table-fixed border-collapse text-12">
       <thead>
-        <tr className="h-7 text-11 uppercase tracking-[0.05em] text-muted hairline-b">
+        <tr className="h-7 whitespace-nowrap text-11 uppercase tracking-[0.05em] text-muted hairline-b">
           <th className="w-[38%] px-3 text-left font-medium" />
           <th className="w-10 px-1 text-right font-medium">N</th>
           <th className="w-12 px-1 text-right font-medium">Win</th>
           <th className="px-3 text-right font-medium">P&amp;L</th>
           {showPf ? <th className="w-12 px-1 text-right font-medium max-sm:hidden">PF</th> : null}
-          <th className="w-16 px-3 text-right font-medium">Avg R</th>
+          <th className="w-[4.75rem] px-3 text-right font-medium">Avg R</th>
         </tr>
       </thead>
       <tbody>

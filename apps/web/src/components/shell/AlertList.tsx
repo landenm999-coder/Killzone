@@ -31,6 +31,11 @@ export function alertTone(a: Alert, setup?: Setup | null): Tone {
   return 'neutral';
 }
 
+/** Alert titles often start with the root ("NQ short armed"); we show the root separately. */
+export function alertTitle(a: Alert): string {
+  return a.root && a.title.startsWith(`${a.root} `) ? a.title.slice(a.root.length + 1).replace(/^./, (c) => c.toUpperCase()) : a.title;
+}
+
 export interface AlertRowProps {
   alert: Alert;
   setup?: Setup | null;
@@ -59,7 +64,7 @@ export function AlertRow({ alert: a, setup, now, onSelect, compact, isNew }: Ale
             {a.price !== undefined ? <span className="num text-12 text-text">{fmtPrice(a.price)}</span> : null}
           </span>
         </span>
-        <span className={cn('mt-1 block truncate text-13', unread ? 'font-medium text-text' : 'text-text')}>{a.title}</span>
+        <span className={cn('mt-1 block truncate text-13', unread ? 'font-medium text-text' : 'text-text')}>{alertTitle(a)}</span>
         {!compact && a.body ? <span className="mt-0.5 line-clamp-2 block text-12 text-muted">{a.body}</span> : null}
         <span className="mt-1 flex items-center gap-2 text-11 text-faint">
           <QualityBadge quality={a.quality} compact noTooltip />

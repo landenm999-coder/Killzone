@@ -214,7 +214,7 @@ export function AnalyticsPage() {
             <Stat label="Win rate" value={pct(st.wr)} sub={`${st.w}W ${st.l}L${st.scratch ? ` ${st.scratch}BE` : ''}`} />
             <Stat label="Profit factor" value={fmtPf(st.pf, st.n)} tone={st.n ? (st.pf >= 1 ? 'bull' : 'bear') : undefined} sub={`${money(st.aw)} / ${money(st.al)}`} help="Gross profit ÷ gross loss. Sub-line: average win / average loss." />
             <Stat label="Expectancy" value={money(st.exp)} tone={st.exp > 0 ? 'bull' : st.exp < 0 ? 'bear' : undefined} sub={st.ar == null ? 'per trade' : `per trade · ${fmtR(st.ar)} avg`} />
-            <Stat label="Max drawdown" value={money(st.dd)} tone={st.dd < 0 ? 'bear' : undefined} sub={st.ddPct != null && !account ? `${(st.ddPct * 100).toFixed(2)}% of balance` : `peak ${money(st.peak)}`} help="Largest drop from a running peak of the trade-by-trade equity curve." />
+            <Stat label="Max drawdown" value={money(st.dd)} tone={st.dd < 0 ? 'bear' : undefined} sub={st.ddPct != null && !account ? `${st.ddPct < 0 ? '−' : ''}${Math.abs(st.ddPct * 100).toFixed(2)}% of balance` : `peak ${money(st.peak)}`} help="Largest drop from a running peak of the trade-by-trade equity curve." />
             <Stat label="Streak" value={streakLabel(st.cur)} tone={st.cur > 0 ? 'bull' : st.cur < 0 ? 'bear' : undefined} sub={`best ${st.bw}W · worst ${st.bl}L`} />
           </StatStrip>
 

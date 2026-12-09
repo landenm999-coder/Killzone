@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { EngineConfig, LevelKind, Timeframe, UiExtras } from '@kz/core';
+import type { EngineConfig, LevelKind, Timeframe, UiExtras, UserSettings } from '@kz/core';
 import { tradingDate, zonedParts } from '@kz/broker';
 import { defaultEngineConfig } from '@/lib/engine-bridge';
 import { useNow } from '@/hooks/useNow';
@@ -54,7 +54,7 @@ export function PlaybookPage() {
   };
 
   const rules = (settings?.ui as (UiExtras & Record<string, unknown>) | undefined)?.playbookRules ?? DEFAULT_PLAYBOOK_RULES;
-  const saveRules = (playbookRules: string[]) => patch({ ui: { ...settings!.ui, playbookRules } as typeof settings extends null ? never : NonNullable<typeof settings>['ui'] });
+  const saveRules = (playbookRules: string[]) => patch({ ui: { ...settings!.ui, playbookRules } as UserSettings['ui'] });
 
   const et = now ? zonedParts(now) : null;
   const day = now ? tradingDate(now) : '';
@@ -213,7 +213,7 @@ export function PlaybookPage() {
             </div>
           </div>
 
-          <div className="flex min-w-0 flex-col max-lg:border-t max-lg:border-line">
+          <div className="flex min-w-0 flex-col max-lg:order-first max-lg:border-b max-lg:border-line">
             <RulesChecklist rules={rules} day={day} onSave={saveRules} />
           </div>
         </div>

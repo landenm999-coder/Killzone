@@ -1,0 +1,515 @@
+{
+  "generator": "scripts/gen-fixtures.ts",
+  "seed": 20261028,
+  "quality": "replay",
+  "notes": [
+    "Bars are QualifiedBar objects (t = bar open, epoch ms UTC). Futures: 18:00–17:00 ET Sun–Fri; proxies: 04:00–20:00 ET weekdays.",
+    "Day files hold one CME trading date each (18:00 ET previous day → 17:00 ET). Proxy bars after 17:00 are filed under the trading date they belong to (Friday evening → Friday).",
+    "The DST change (EDT → EST) happens on 2026-11-01, between the 10-30 and 11-02 files.",
+    "Plants are on NQ, 1m entry timeframe. Expected stages assume DEFAULT_ENGINE_CONFIG; flaggedByDefault=false plants are found only with killzoneOnly=false."
+  ],
+  "days": [
+    {
+      "tradingDate": "2026-10-28",
+      "file": "days/2026-10-28.json",
+      "start": 1793138400000,
+      "end": 1793221200000,
+      "bars": {
+        "NQ": 1380,
+        "ES": 1380,
+        "QQQ": 960,
+        "SPY": 960
+      },
+      "nqRange": {
+        "high": 21590.25,
+        "low": 21429.75
+      }
+    },
+    {
+      "tradingDate": "2026-10-29",
+      "file": "days/2026-10-29.json",
+      "start": 1793224800000,
+      "end": 1793307600000,
+      "bars": {
+        "NQ": 1380,
+        "ES": 1380,
+        "QQQ": 960,
+        "SPY": 960
+      },
+      "nqRange": {
+        "high": 21622.75,
+        "low": 21336.5
+      }
+    },
+    {
+      "tradingDate": "2026-10-30",
+      "file": "days/2026-10-30.json",
+      "start": 1793311200000,
+      "end": 1793394000000,
+      "bars": {
+        "NQ": 1380,
+        "ES": 1380,
+        "QQQ": 1080,
+        "SPY": 1080
+      },
+      "nqRange": {
+        "high": 21537.75,
+        "low": 21365.5
+      }
+    },
+    {
+      "tradingDate": "2026-11-02",
+      "file": "days/2026-11-02.json",
+      "start": 1793574000000,
+      "end": 1793656800000,
+      "bars": {
+        "NQ": 1380,
+        "ES": 1380,
+        "QQQ": 840,
+        "SPY": 840
+      },
+      "nqRange": {
+        "high": 21634.5,
+        "low": 21484.5
+      }
+    },
+    {
+      "tradingDate": "2026-11-03",
+      "file": "days/2026-11-03.json",
+      "start": 1793660400000,
+      "end": 1793743200000,
+      "bars": {
+        "NQ": 1380,
+        "ES": 1380,
+        "QQQ": 960,
+        "SPY": 960
+      },
+      "nqRange": {
+        "high": 21600.5,
+        "low": 21442.75
+      }
+    },
+    {
+      "tradingDate": "2026-11-04",
+      "file": "days/2026-11-04.json",
+      "start": 1793746800000,
+      "end": 1793829600000,
+      "bars": {
+        "NQ": 1380,
+        "ES": 1380,
+        "QQQ": 960,
+        "SPY": 960
+      },
+      "nqRange": {
+        "high": 21618.5,
+        "low": 21387.5
+      }
+    },
+    {
+      "tradingDate": "2026-11-05",
+      "file": "days/2026-11-05.json",
+      "start": 1793833200000,
+      "end": 1793916000000,
+      "bars": {
+        "NQ": 1380,
+        "ES": 1380,
+        "QQQ": 960,
+        "SPY": 960
+      },
+      "nqRange": {
+        "high": 21507.25,
+        "low": 21298.25
+      }
+    },
+    {
+      "tradingDate": "2026-11-06",
+      "file": "days/2026-11-06.json",
+      "start": 1793919600000,
+      "end": 1794002400000,
+      "bars": {
+        "NQ": 1380,
+        "ES": 1380,
+        "QQQ": 1080,
+        "SPY": 1080
+      },
+      "nqRange": {
+        "high": 21481.75,
+        "low": 21333
+      }
+    },
+    {
+      "tradingDate": "2026-11-09",
+      "file": "days/2026-11-09.json",
+      "start": 1794178800000,
+      "end": 1794261600000,
+      "bars": {
+        "NQ": 1380,
+        "ES": 1380,
+        "QQQ": 840,
+        "SPY": 840
+      },
+      "nqRange": {
+        "high": 21475.75,
+        "low": 21273.25
+      }
+    },
+    {
+      "tradingDate": "2026-11-10",
+      "file": "days/2026-11-10.json",
+      "start": 1794265200000,
+      "end": 1794348000000,
+      "bars": {
+        "NQ": 1380,
+        "ES": 1380,
+        "QQQ": 960,
+        "SPY": 960
+      },
+      "nqRange": {
+        "high": 21448.25,
+        "low": 21302.5
+      }
+    },
+    {
+      "tradingDate": "2026-11-11",
+      "file": "days/2026-11-11.json",
+      "start": 1794351600000,
+      "end": 1794434400000,
+      "bars": {
+        "NQ": 1380,
+        "ES": 1380,
+        "QQQ": 960,
+        "SPY": 960
+      },
+      "nqRange": {
+        "high": 21416.5,
+        "low": 21277
+      }
+    },
+    {
+      "tradingDate": "2026-11-12",
+      "file": "days/2026-11-12.json",
+      "start": 1794438000000,
+      "end": 1794520800000,
+      "bars": {
+        "NQ": 1380,
+        "ES": 1380,
+        "QQQ": 960,
+        "SPY": 960
+      },
+      "nqRange": {
+        "high": 21550,
+        "low": 21355.25
+      }
+    }
+  ],
+  "plants": [
+    {
+      "id": "P1-short-london-high-won",
+      "tradingDate": "2026-10-29",
+      "description": "London high swept 09:45, MSS with displacement, FVG retrace, target hit",
+      "root": "NQ",
+      "tf": "1m",
+      "direction": "short",
+      "levelKind": "LON_H",
+      "levelId": "NQ:LON_H:1793264400000",
+      "levelPrice": 21617.75,
+      "esLevelPrice": 6004.25,
+      "sweepT": 1793281500000,
+      "sweepEt": "2026-10-29 09:45",
+      "sweepExtreme": 21622.75,
+      "killzone": true,
+      "flaggedByDefault": true,
+      "smt": false,
+      "expected": {
+        "stages": [
+          "swept",
+          "shifted",
+          "armed",
+          "triggered",
+          "won"
+        ],
+        "final": "won"
+      },
+      "zone": {
+        "top": 21608.75,
+        "bottom": 21603.75
+      },
+      "entry": 21603.75,
+      "stop": 21623.75,
+      "target1": 21552.75
+    },
+    {
+      "id": "P2-long-london-low-won",
+      "tradingDate": "2026-10-30",
+      "description": "London low swept 09:50, MSS up, FVG retrace, target hit",
+      "root": "NQ",
+      "tf": "1m",
+      "direction": "long",
+      "levelKind": "LON_L",
+      "levelId": "NQ:LON_L:1793350800000",
+      "levelPrice": 21392.25,
+      "esLevelPrice": 5941.5,
+      "sweepT": 1793368200000,
+      "sweepEt": "2026-10-30 09:50",
+      "sweepExtreme": 21387.25,
+      "killzone": true,
+      "flaggedByDefault": true,
+      "smt": false,
+      "expected": {
+        "stages": [
+          "swept",
+          "shifted",
+          "armed",
+          "triggered",
+          "won"
+        ],
+        "final": "won"
+      },
+      "zone": {
+        "top": 21406.25,
+        "bottom": 21401.25
+      },
+      "entry": 21406.25,
+      "stop": 21386.25,
+      "target1": 21457
+    },
+    {
+      "id": "P3-long-asia-low-london-won",
+      "tradingDate": "2026-11-02",
+      "description": "Asia low swept 03:10 in the London killzone (first day after DST ends), target hit",
+      "root": "NQ",
+      "tf": "1m",
+      "direction": "long",
+      "levelKind": "ASIA_L",
+      "levelId": "NQ:ASIA_L:1793595600000",
+      "levelPrice": 21495.75,
+      "esLevelPrice": 5967.75,
+      "sweepT": 1793607000000,
+      "sweepEt": "2026-11-02 03:10",
+      "sweepExtreme": 21490.75,
+      "killzone": true,
+      "flaggedByDefault": true,
+      "smt": false,
+      "expected": {
+        "stages": [
+          "swept",
+          "shifted",
+          "armed",
+          "triggered",
+          "won"
+        ],
+        "final": "won"
+      },
+      "zone": {
+        "top": 21509.75,
+        "bottom": 21504.75
+      },
+      "entry": 21509.75,
+      "stop": 21489.75,
+      "target1": 21588
+    },
+    {
+      "id": "P4-short-smt-won",
+      "tradingDate": "2026-11-03",
+      "description": "NQ sweeps London high 10:00 while ES fails to (bearish SMT), target hit",
+      "root": "NQ",
+      "tf": "1m",
+      "direction": "short",
+      "levelKind": "LON_H",
+      "levelId": "NQ:LON_H:1793700000000",
+      "levelPrice": 21583.75,
+      "esLevelPrice": 5993.75,
+      "sweepT": 1793718000000,
+      "sweepEt": "2026-11-03 10:00",
+      "sweepExtreme": 21588.75,
+      "killzone": true,
+      "flaggedByDefault": true,
+      "smt": true,
+      "expected": {
+        "stages": [
+          "swept",
+          "shifted",
+          "armed",
+          "triggered",
+          "won"
+        ],
+        "final": "won"
+      },
+      "zone": {
+        "top": 21574.75,
+        "bottom": 21569.75
+      },
+      "entry": 21569.75,
+      "stop": 21589.75,
+      "target1": 21525.5
+    },
+    {
+      "id": "P5-short-invalidated",
+      "tradingDate": "2026-11-04",
+      "description": "London high swept 09:40, next bar closes back above it (a run, not a sweep)",
+      "root": "NQ",
+      "tf": "1m",
+      "direction": "short",
+      "levelKind": "LON_H",
+      "levelId": "NQ:LON_H:1793786400000",
+      "levelPrice": 21586.75,
+      "esLevelPrice": 5996.25,
+      "sweepT": 1793803200000,
+      "sweepEt": "2026-11-04 09:40",
+      "sweepExtreme": 21588.5,
+      "killzone": true,
+      "flaggedByDefault": true,
+      "smt": false,
+      "expected": {
+        "stages": [
+          "swept",
+          "invalidated"
+        ],
+        "final": "invalidated"
+      },
+      "zone": null,
+      "entry": null,
+      "stop": 21589.5,
+      "target1": null
+    },
+    {
+      "id": "P6-long-lost",
+      "tradingDate": "2026-11-05",
+      "description": "London low swept 09:55, MSS up, FVG retrace triggers, then the stop is hit",
+      "root": "NQ",
+      "tf": "1m",
+      "direction": "long",
+      "levelKind": "LON_L",
+      "levelId": "NQ:LON_L:1793872800000",
+      "levelPrice": 21411.5,
+      "esLevelPrice": 5944,
+      "sweepT": 1793890500000,
+      "sweepEt": "2026-11-05 09:55",
+      "sweepExtreme": 21406.5,
+      "killzone": true,
+      "flaggedByDefault": true,
+      "smt": false,
+      "expected": {
+        "stages": [
+          "swept",
+          "shifted",
+          "armed",
+          "triggered",
+          "lost"
+        ],
+        "final": "lost"
+      },
+      "zone": {
+        "top": 21425.5,
+        "bottom": 21420.5
+      },
+      "entry": 21425.5,
+      "stop": 21405.5,
+      "target1": 21468.5
+    },
+    {
+      "id": "P7-short-expired",
+      "tradingDate": "2026-11-06",
+      "description": "London high swept 10:05, armed, price never retraces into the FVG",
+      "root": "NQ",
+      "tf": "1m",
+      "direction": "short",
+      "levelKind": "LON_H",
+      "levelId": "NQ:LON_H:1793959200000",
+      "levelPrice": 21476.75,
+      "esLevelPrice": 5964.5,
+      "sweepT": 1793977500000,
+      "sweepEt": "2026-11-06 10:05",
+      "sweepExtreme": 21481.75,
+      "killzone": true,
+      "flaggedByDefault": true,
+      "smt": false,
+      "expected": {
+        "stages": [
+          "swept",
+          "shifted",
+          "armed",
+          "expired"
+        ],
+        "final": "expired"
+      },
+      "zone": {
+        "top": 21467.75,
+        "bottom": 21462.75
+      },
+      "entry": 21462.75,
+      "stop": 21482.75,
+      "target1": 21407.25
+    },
+    {
+      "id": "P8-short-outside-killzone",
+      "tradingDate": "2026-11-09",
+      "description": "Textbook short on the NY AM high at 12:30 (NY lunch, outside any killzone)",
+      "root": "NQ",
+      "tf": "1m",
+      "direction": "short",
+      "levelKind": "NY_H",
+      "levelId": "NQ:NY_H:1794241800000",
+      "levelPrice": 21430.75,
+      "esLevelPrice": 5953,
+      "sweepT": 1794245400000,
+      "sweepEt": "2026-11-09 12:30",
+      "sweepExtreme": 21435.75,
+      "killzone": false,
+      "flaggedByDefault": false,
+      "smt": false,
+      "expected": {
+        "stages": [
+          "swept",
+          "shifted",
+          "armed",
+          "triggered",
+          "won"
+        ],
+        "final": "won"
+      },
+      "zone": {
+        "top": 21421.75,
+        "bottom": 21416.75
+      },
+      "entry": 21416.75,
+      "stop": 21436.75,
+      "target1": 21343
+    },
+    {
+      "id": "P9-long-london-low-won",
+      "tradingDate": "2026-11-11",
+      "description": "London low swept 10:15, MSS up, FVG retrace, target hit",
+      "root": "NQ",
+      "tf": "1m",
+      "direction": "long",
+      "levelKind": "LON_L",
+      "levelId": "NQ:LON_L:1794391200000",
+      "levelPrice": 21287.75,
+      "esLevelPrice": 5913,
+      "sweepT": 1794410100000,
+      "sweepEt": "2026-11-11 10:15",
+      "sweepExtreme": 21282.75,
+      "killzone": true,
+      "flaggedByDefault": true,
+      "smt": false,
+      "expected": {
+        "stages": [
+          "swept",
+          "shifted",
+          "armed",
+          "triggered",
+          "won"
+        ],
+        "final": "won"
+      },
+      "zone": {
+        "top": 21301.75,
+        "bottom": 21296.75
+      },
+      "entry": 21301.75,
+      "stop": 21281.75,
+      "target1": 21362
+    }
+  ]
+}

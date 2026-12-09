@@ -88,20 +88,21 @@ const APPROACH: XBar[] = [
   { o: 26, c: 28, near: 25.5, far: 29.5 }, // S-11
   { o: 28, c: 29, near: 27.5, far: 30.25 }, // S-10
   { o: 29, c: 27, near: 26.5, far: 31 }, // S-9  swing (the structure the MSS will break)
-  { o: 27, c: 24, near: 23.5, far: 28.5 }, // S-8
-  { o: 24, c: 20, near: 19.5, far: 25 }, // S-7
-  { o: 20, c: 17, near: 16, far: 21 }, // S-6
-  { o: 17, c: 14, near: 13, far: 18 }, // S-5
-  { o: 14, c: 12, near: 11, far: 15 }, // S-4
-  { o: 12, c: 9, near: 8.5, far: 13 }, // S-3
-  { o: 9, c: 7, near: 6.5, far: 10 }, // S-2
-  { o: 7, c: 5, near: 4.5, far: 8 }, // S-1
+  // Wicks overlap two bars back (no accidental bullish/bearish gaps in the approach).
+  { o: 27, c: 24, near: 21.5, far: 30 }, // S-8
+  { o: 24, c: 20, near: 17.5, far: 27 }, // S-7
+  { o: 20, c: 17, near: 14.5, far: 23 }, // S-6
+  { o: 17, c: 14, near: 11.5, far: 20 }, // S-5
+  { o: 14, c: 12, near: 9.5, far: 17 }, // S-4
+  { o: 12, c: 9, near: 6.5, far: 15 }, // S-3
+  { o: 9, c: 7, near: 4.5, far: 12 }, // S-2
+  { o: 7, c: 5, near: 2.5, far: 10 }, // S-1
 ];
 const SWING_X = 31;
 /** Displacement leg after the sweep: A, B (displacement through the swing), C (leaves the FVG A.near..C.near), D. */
 const LEG: XBar[] = [
   { o: 3, c: 8, near: 1.5, far: 9 }, // A
-  { o: 8, c: 34, near: 7, far: 36 }, // B: body 26 ≫ 1.5×ATR, closes beyond the S-9 swing (x=31)
+  { o: 8, c: 34, near: 5.5, far: 36 }, // B (overlaps the sweep bar's low, so no S/A/B gap): body 26 ≫ 1.5×ATR, closes beyond the S-9 swing (x=31)
   { o: 34, c: 50, near: 14, far: 56 }, // C: high stays below A's low → FVG [x 9 .. 14]
   { o: 50, c: 44, near: 33, far: 52 }, // D: overlaps B so no second gap
 ];
@@ -242,7 +243,7 @@ function runPlant(spec: PlantSpec, w0: number): number {
     mkBar(t, P(x.o), d > 0 ? P(x.near) : P(x.far), d > 0 ? P(x.far) : P(x.near), P(x.c), v);
   const esLimit = (b: QualifiedBar, minX: number) => (Number.isFinite(EL) ? keepOff(b, EL, d, minX) : b);
 
-  // Segment 1: mean-reverting drift towards ~32 points off the level, never within 4 points.
+  // Segment 1: mean-reverting path (excursion, then ~30 points off the level), never within 4 points.
   const seg1End = S - 12 * MINUTE_MS;
   const p0 = nqClose;
   const steps = Math.max(1, (seg1End - w0) / MINUTE_MS);
@@ -250,7 +251,10 @@ function runPlant(spec: PlantSpec, w0: number): number {
   for (let k = 0; t < seg1End; k++, t += MINUTE_MS) {
     const min = etMinuteOfDay(t);
     const sigma = sigmaAt(min) * 0.7;
-    const target = p0 + ((P(30) - p0) * (k + 1)) / steps;
+    // First 40%: excursion ~95 points away (leaves the opposing swing = the setup's target),
+    // then back to ~30 points off the level for the approach.
+    const f = (k + 1) / steps;
+    const target = f < 0.4 ? p0 + ((P(95) - p0) * f) / 0.4 : P(95) + ((P(30) - P(95)) * (f - 0.4)) / 0.6;
     const o = nqClose;
     const c = o + 0.12 * (target - o) + sigma * N();
     const raw = mkBar(t, o, Math.max(o, c) + Math.abs(N()) * sigma * 0.4, Math.min(o, c) - Math.abs(N()) * sigma * 0.4, c, volumeAt(min, c - o, sigma, 450));
@@ -312,6 +316,7 @@ function runPlant(spec: PlantSpec, w0: number): number {
   const armedSnap = engineAt(t, { killzoneOnly: false });
   const setup = armedSnap.setups.find((s) => s.root === 'NQ' && s.tf === '1m' && s.sweep.t === S);
   if (!setup || setup.stage !== 'armed') {
+    if (process.env.KZ_DEBUG) { console.log(JSON.stringify(setup, null, 1)); for (const b of nq.slice(-20)) console.log(formatEt(b.t), b.o, b.h, b.l, b.c); }
     throw new Error(`${spec.id}: expected an armed setup at ${formatEt(t)}, got ${setup ? `${setup.stage}: ${setup.events.map((e) => e.note).join(' | ')}` : 'none'}`);
   }
   if (setup.entry !== entry || setup.stop !== stop) throw new Error(`${spec.id}: entry/stop ${setup.entry}/${setup.stop} != planted ${entry}/${stop}`);

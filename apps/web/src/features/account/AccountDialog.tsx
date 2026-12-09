@@ -208,7 +208,7 @@ export function AccountDialog({ open, initial, onClose, onSave }: AccountDialogP
                 : 'Trailing modes only',
               dd === 'none' || dd === 'static',
             )}
-            {num('maxContracts', 'Max contracts', 'minis', '10 micros = 1 mini')}
+            {num('maxContracts', 'Max contracts', 'ct', 'Minis. 10 micros = 1 mini')}
             <Field label="Flat by (ET)" error={errors.flatBy} hint="Blank = none">
               {(id) => (
                 <Input

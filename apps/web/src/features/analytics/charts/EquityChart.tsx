@@ -113,7 +113,7 @@ export function EquityChart({ points, fmt, height = 240, ddHeight = 52, idle, cl
               <g>
                 <line x1={0} x2={plotW + 2} y1={px(geo.ddTop)} y2={px(geo.ddTop)} stroke="var(--line)" />
                 <path d={geo.dd} fill="var(--bear-soft)" />
-                <path d={geo.ddLine} fill="none" stroke="var(--bear)" strokeWidth={1} strokeLinejoin="round" opacity={0.8} />
+                {geo.ddMin < -1e-6 ? <path d={geo.ddLine} fill="none" stroke="var(--bear)" strokeWidth={1} strokeLinejoin="round" opacity={0.8} /> : null}
                 <text x={w - 2} y={geo.ddTop + 11} textAnchor="end" fontSize={11} fill="var(--faint)">
                   DD
                 </text>

@@ -67,3 +67,14 @@ describe('YahooProvider', () => {
     await expect(p.getBars('ES=F', '1m', 0, 60_000)).rejects.toThrow(/HTTP 500/);
   });
 });
+
+describe('fixtures/yahoo-sample-chart.json (Agent A)', () => {
+  it('parses when present', async () => {
+    const { existsSync } = await import('node:fs');
+    const p = fileURLToPath(new URL('../../../fixtures/yahoo-sample-chart.json', import.meta.url));
+    if (!existsSync(p)) return;
+    const parsed = parseYahooChart(JSON.parse(readFileSync(p, 'utf8')), { quality: 'delayed' });
+    expect(parsed.bars.length).toBeGreaterThan(0);
+    expect(parsed.bars.every((b) => b.h >= b.l && b.t % 60_000 === 0)).toBe(true);
+  });
+});

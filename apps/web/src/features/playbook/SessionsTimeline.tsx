@@ -64,7 +64,7 @@ export function SessionsTimeline({ sessions, nowEt }: { sessions: SessionWindow[
 export function SessionsTable({ sessions, onChange }: { sessions: SessionWindow[]; onChange: (s: SessionWindow[]) => void }) {
   const set = (i: number, p: Partial<SessionWindow>) => onChange(sessions.map((s, j) => (j === i ? { ...s, ...p } : s)));
   return (
-    <table className="w-full text-12">
+    <table className="w-full max-w-[600px] text-12">
       <thead>
         <tr className="hairline-b">
           <th className="label-caps py-1.5 pl-3 text-left font-normal">Session</th>

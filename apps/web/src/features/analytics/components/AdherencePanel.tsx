@@ -27,7 +27,7 @@ function Row({ label, a, b, fmt, better }: { label: string; a: number | null; b:
 }
 
 function rows(s: Stats) {
-  return { n: s.n, net: s.net, wr: s.w + s.l ? s.wr : null, pf: s.n ? (s.pf === Infinity ? 99 : s.pf) : null, exp: s.n ? s.exp : null, ar: s.ar };
+  return { n: s.n, net: s.n ? s.net : null, wr: s.w + s.l ? s.wr : null, pf: s.n ? (s.pf === Infinity ? 99 : s.pf) : null, exp: s.n ? s.exp : null, ar: s.ar };
 }
 
 /** Model adherence: performance inside vs outside the TJR model, and valid setups taken vs skipped. */

@@ -94,26 +94,29 @@ export interface QualityBadgeProps {
   quality: DataQuality;
   /** Use the 2–3 letter code (top strip, table cells). */
   compact?: boolean;
+  /** Only the coloured dot (tight mobile strips); label stays in aria-label + tooltip. */
+  dotOnly?: boolean;
   /** Disable the explanatory tooltip. */
   noTooltip?: boolean;
   className?: string;
 }
 
 /** Shows how trustworthy a price is. Required next to every price, bar source, alert and setup. */
-export function QualityBadge({ quality, compact, noTooltip, className }: QualityBadgeProps) {
+export function QualityBadge({ quality, compact, dotOnly, noTooltip, className }: QualityBadgeProps) {
   const m = QUALITY_META[quality];
   const badge = (
     <span
       tabIndex={noTooltip ? undefined : 0}
       aria-label={`Data quality: ${m.label}`}
       className={cn(
-        'num inline-flex h-[18px] shrink-0 cursor-default items-center gap-1 whitespace-nowrap rounded-[3px] border px-1.5 text-[10.5px] font-medium leading-none tracking-[0.04em]',
+        'num inline-flex h-[18px] shrink-0 cursor-default items-center gap-1 whitespace-nowrap rounded-[3px] border text-[10.5px] font-medium leading-none tracking-[0.04em]',
+        dotOnly ? 'w-[18px] justify-center px-0' : 'px-1.5',
         toneCls[m.tone],
         className,
       )}
     >
       <Dot tone={m.tone} pulse={quality === 'realtime' || quality === 'synthetic'} />
-      {compact ? m.short : m.label}
+      {dotOnly ? null : compact ? m.short : m.label}
     </span>
   );
   if (noTooltip) return badge;
