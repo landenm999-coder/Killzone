@@ -472,3 +472,182 @@ export interface UserSettings {
   ui: { theme: 'dark' | 'light' | 'system'; defaultRoot: Root; orderEntry: boolean; timezone: string };
   activeAccountId?: string;
 }
+
+/* ───────────────────────── Playbook (agent E) ───────────────────────── */
+
+/**
+ * Personal playbook rules checklist (the /playbook page). Optional; absent = use the built-in defaults.
+ * Persisted inside `settings.ui` (jsonb), so the existing settings merge/storage carries it unchanged:
+ * read `(settings.ui as UiExtras).playbookRules`, write `saveSettings({ ui: { ...settings.ui, playbookRules } })`.
+ */
+export interface UiExtras {
+  playbookRules?: string[];
+}
+
+/* ───────────────────────── Engine extensions (agent A) ─────────────────────────
+ * Optional fields merged into the interfaces above via TypeScript declaration merging, so no
+ * existing declaration is touched. All are optional; DEFAULT_ENGINE_CONFIG fills every tuning knob.
+ */
+
+export interface Level {
+  /** The level stops being tracked at this time (e.g. PDH is only "prior day" for one day). */
+  validUntil?: number;
+  /** Human label, e.g. "London high", "PDL", "EQH 5m". */
+  label?: string;
+  /** Source timeframe for swing / equal-high-low levels. */
+  tf?: Timeframe;
+}
+
+export interface FVG {
+  /** First time price traded through the far edge (fully mitigated). */
+  filledAt?: number;
+  /** Gap size in points (top − bottom). */
+  size?: number;
+}
+
+export interface Setup {
+  /** CME trading date (YYYY-MM-DD, 18:00 ET roll) of the sweep. */
+  tradingDate?: string;
+  /** Fill price on the outcome (target, stop, or the day-end close). */
+  exitPrice?: number;
+  /** Realised R on the outcome (target/stop/close vs entry, in units of initial risk). */
+  resultR?: number;
+}
+
+/** Relative importance (0–1) of a level kind; drives scoring and which level wins a multi-level sweep. */
+export type LevelImportance = Partial<Record<LevelKind, number>>;
+
+/** Score component weights (max points). The defaults sum to 100. */
+export interface ScoreWeights {
+  level: number;
+  killzone: number;
+  smt: number;
+  bias: number;
+  displacement: number;
+  fvg: number;
+  rr: number;
+}
+
+export interface EngineConfig {
+  /** ATR length used for displacement / FVG sizing (default 14). */
+  atrLen?: number;
+  /** Displacement candle(s) must have body / range ≥ this (default 0.6). */
+  dispBodyRatio?: number;
+  /** Max candles in a displacement run (default 3). */
+  dispMaxCandles?: number;
+  /** FVG must also be ≥ this × ATR (default 0.2). Both this and minFvgTicks must pass. */
+  minFvgAtr?: number;
+  /** A sweep may close back inside on the sweeping bar or within this many following bars (default 1). */
+  sweepReclaimBars?: number;
+  /** Bars after the shift to wait for an FVG/IFVG before falling back to a BOS retest (default 3). */
+  maxBarsToArm?: number;
+  /** Before the shift, a close back beyond the swept level invalidates (the run was a breakout, not a sweep). */
+  invalidateOnLevelClose?: boolean;
+  /** Close triggered trades at the trading-day end (17:00 ET) at the last close (default true). */
+  closeAtDayEnd?: boolean;
+  /** Level kinds that can serve as targets (opposing liquidity). */
+  targetLevels?: LevelKind[];
+  /** Level kinds treated as major (session/day/week) for target 2. */
+  majorLevels?: LevelKind[];
+  /** Timeframes whose swings become SWING_H/SWING_L and EQH/EQL levels (default ['5m','15m']). */
+  swingLevelTfs?: Timeframe[];
+  /** Swing levels stay tracked this long after confirmation (minutes, default 1440). */
+  swingLevelMaxAgeMin?: number;
+  /** EQH/EQL: the two swings must be within this many minutes of each other (default 720). */
+  eqLookbackMin?: number;
+  /** EQH/EQL stay tracked this long after forming (minutes, default 1440). */
+  eqMaxAgeMin?: number;
+  /** SMT: bars of the other root checked before the sweep (default 10, entry-TF independent: 1m). */
+  smtWindowBars?: number;
+  /** HTF bias timeframes (default ['1h','4h']). */
+  biasTimeframes?: Timeframe[];
+  /** Level importance table (0–1). */
+  levelImportance?: LevelImportance;
+  /** Score weights. */
+  scoreWeights?: ScoreWeights;
+  /** Snapshot lists (swings/fvgs/breaks/sweeps) include items from this many minutes before asOf (default 2160 = 36h). */
+  snapshotLookbackMin?: number;
+}
+
+/* ───────────────────────── Backtest (agent A) ───────────────────────── */
+
+export interface BacktestTrade {
+  setupId: string;
+  root: Root;
+  symbol: TradeSymbol;
+  tf: Timeframe;
+  direction: 'long' | 'short';
+  tradingDate: string;
+  /** Mon..Fri */
+  weekday: string;
+  session: SessionName | null;
+  levelKind: LevelKind;
+  score: number;
+  /** e.g. "60-79" */
+  scoreBucket: string;
+  entryT: number;
+  exitT: number;
+  entry: number;
+  exit: number;
+  stop: number;
+  target: number;
+  /** Planned R:R to target 1. */
+  rr: number;
+  outcome: 'won' | 'lost';
+  /** Realised R (before fees). */
+  r: number;
+  points: number;
+  contracts: number;
+  fees: number;
+  /** Net dollars after fees. */
+  pnl: number;
+}
+
+export interface BacktestGroupStats {
+  trades: number;
+  wins: number;
+  losses: number;
+  /** 0–1 */
+  winRate: number;
+  avgR: number;
+  totalR: number;
+  /** Expectancy per trade in R (= avgR). */
+  expectancyR: number;
+  /** Expectancy per trade in net dollars. */
+  expectancyUsd: number;
+  netPnl: number;
+  grossProfit: number;
+  grossLoss: number;
+  /** grossProfit / grossLoss; null when there are no losses. */
+  profitFactor: number | null;
+}
+
+export interface BacktestStats extends BacktestGroupStats {
+  setups: number;
+  byStage: Partial<Record<SetupStage, number>>;
+  avgWinR: number;
+  avgLossR: number;
+  /** Peak-to-trough on the cumulative net P&L curve (positive dollars). */
+  maxDrawdownUsd: number;
+  /** Peak-to-trough on the cumulative R curve. */
+  maxDrawdownR: number;
+  bySession: Record<string, BacktestGroupStats>;
+  byLevelKind: Record<string, BacktestGroupStats>;
+  byScoreBucket: Record<string, BacktestGroupStats>;
+  byDirection: Record<string, BacktestGroupStats>;
+  byWeekday: Record<string, BacktestGroupStats>;
+  byRoot: Record<string, BacktestGroupStats>;
+}
+
+export interface BacktestResult {
+  setups: Setup[];
+  trades: BacktestTrade[];
+  stats: BacktestStats;
+}
+
+export interface EngineConfig {
+  /** FVGs are tracked (touch / fill / inversion) for at most this many bars after forming (default 1440). */
+  fvgTrackBars?: number;
+  /** Timeframes whose swings are listed in the snapshot (default ['1m','5m','15m']). */
+  snapshotSwingTfs?: Timeframe[];
+}

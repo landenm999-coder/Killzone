@@ -1,0 +1,139 @@
+{
+ "chart": {
+  "result": [
+   {
+    "meta": {
+     "currency": "USD",
+     "symbol": "NQ=F",
+     "exchangeName": "CME",
+     "instrumentType": "FUTURE",
+     "firstTradeDate": 969249600,
+     "regularMarketTime": 1796394240,
+     "gmtoffset": -18000,
+     "timezone": "EST",
+     "exchangeTimezoneName": "America/New_York",
+     "regularMarketPrice": 21105.25,
+     "chartPreviousClose": 21050.5,
+     "previousClose": null,
+     "scale": 3,
+     "priceHint": 2,
+     "currentTradingPeriod": {
+      "pre": {
+       "timezone": "EST",
+       "start": 1796338800,
+       "end": 1796338800,
+       "gmtoffset": -18000
+      },
+      "regular": {
+       "timezone": "EST",
+       "start": 1796338800,
+       "end": 1796421600,
+       "gmtoffset": -18000
+      },
+      "post": {
+       "timezone": "EST",
+       "start": 1796421600,
+       "end": 1796421600,
+       "gmtoffset": -18000
+      }
+     },
+     "tradingPeriods": [
+      [
+       {
+        "timezone": "EST",
+        "start": 1796338800,
+        "end": 1796421600,
+        "gmtoffset": -18000
+       }
+      ]
+     ],
+     "dataGranularity": "1m",
+     "range": "1d",
+     "validRanges": [
+      "1d",
+      "5d"
+     ]
+    },
+    "timestamp": [
+     1796393700,
+     1796393760,
+     1796393820,
+     1796393880,
+     1796393940,
+     1796394000,
+     1796394060,
+     1796394120,
+     1796394180,
+     1796394240
+    ],
+    "indicators": {
+     "quote": [
+      {
+       "open": [
+        21094.0,
+        21098.25,
+        21096.25,
+        21100.5,
+        21098.5,
+        21102.75,
+        21100.75,
+        21105.0,
+        21103.0,
+        21107.25
+       ],
+       "high": [
+        21099.75,
+        21099.75,
+        21102.0,
+        21102.0,
+        21104.25,
+        21104.25,
+        21106.5,
+        21106.5,
+        21108.75,
+        21108.75
+       ],
+       "low": [
+        21092.75,
+        21095.0,
+        21095.0,
+        21097.25,
+        21097.25,
+        21099.5,
+        21099.5,
+        21101.75,
+        21101.75,
+        21104.0
+       ],
+       "close": [
+        21098.25,
+        21096.25,
+        21100.5,
+        21098.5,
+        21102.75,
+        21100.75,
+        21105.0,
+        21103.0,
+        21107.25,
+        21105.25
+       ],
+       "volume": [
+        800,
+        801,
+        802,
+        803,
+        804,
+        805,
+        806,
+        807,
+        808,
+        809
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "error": null
+ }
+}

@@ -1,0 +1,19 @@
+# Minimal Supabase CLI config for local development (`supabase start`). Unlisted keys use CLI defaults.
+project_id = "killzone"
+
+[api]
+max_rows = 1000
+
+[db]
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/api/auth/callback", "http://localhost:3004/api/auth/callback"]
+
+[auth.email]
+enable_signup = true

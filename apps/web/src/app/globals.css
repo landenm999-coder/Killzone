@@ -1,1 +1,230 @@
 @import "tailwindcss";
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Killzone design tokens — "terminal-grade, quiet". See docs/DESIGN.md.
+   Dark is the default. Light via [data-theme="light"] or the OS preference
+   when data-theme is "system" / absent.
+   Feature code uses the Tailwind utilities mapped below (bg-panel, text-muted,
+   border-line, text-bull …) or var(--token). Never hard-code colours.
+   ────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  color-scheme: dark;
+  --bg: #0b0d10;
+  --panel: #111419;
+  --raised: #171b21;
+  --line: #222831;
+  --line-strong: #2e3541;
+  --text: #e6e8eb;
+  --muted: #8b93a1;
+  --faint: #5c6370;
+  --bull: #2bb673;
+  --bear: #f0524f;
+  --accent: #5b8cff;
+  --warn: #e0a43a;
+  --on-accent: #ffffff;
+
+  /* derived — tints are always the base colour at low alpha */
+  --hover: color-mix(in srgb, var(--text) 5%, transparent);
+  --press: color-mix(in srgb, var(--text) 9%, transparent);
+  --band: color-mix(in srgb, var(--text) 5%, transparent);
+  --bull-soft: color-mix(in srgb, var(--bull) 14%, transparent);
+  --bear-soft: color-mix(in srgb, var(--bear) 14%, transparent);
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+  --warn-soft: color-mix(in srgb, var(--warn) 15%, transparent);
+  --scrim: rgb(0 0 0 / 0.55);
+  --shadow-pop: 0 8px 24px rgb(0 0 0 / 0.45), 0 0 0 1px var(--line-strong);
+
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --dur: 140ms;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --bg: #ffffff;
+    --panel: #fafafa;
+    --raised: #f3f4f6;
+    --line: #e5e7eb;
+    --line-strong: #d1d5db;
+    --text: #0f1115;
+    --muted: #5f6673;
+    --faint: #8a909b;
+    --bull: #0e8a4e;
+    --bear: #d92d3a;
+    --accent: #2f5bea;
+    --warn: #b7791f;
+    --scrim: rgb(15 17 21 / 0.32);
+    --shadow-pop: 0 8px 24px rgb(15 17 21 / 0.12), 0 0 0 1px var(--line-strong);
+  }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --panel: #fafafa;
+  --raised: #f3f4f6;
+  --line: #e5e7eb;
+  --line-strong: #d1d5db;
+  --text: #0f1115;
+  --muted: #5f6673;
+  --faint: #8a909b;
+  --bull: #0e8a4e;
+  --bear: #d92d3a;
+  --accent: #2f5bea;
+  --warn: #b7791f;
+  --scrim: rgb(15 17 21 / 0.32);
+  --shadow-pop: 0 8px 24px rgb(15 17 21 / 0.12), 0 0 0 1px var(--line-strong);
+}
+
+/* ── Tailwind theme: wipe the default palette so only tokens exist ── */
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-bull: var(--bull);
+  --color-bear: var(--bear);
+  --color-accent: var(--accent);
+  --color-warn: var(--warn);
+  --color-on-accent: var(--on-accent);
+  --color-hover: var(--hover);
+  --color-press: var(--press);
+  --color-band: var(--band);
+  --color-bull-soft: var(--bull-soft);
+  --color-bear-soft: var(--bear-soft);
+  --color-accent-soft: var(--accent-soft);
+  --color-warn-soft: var(--warn-soft);
+
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* type scale: 11 / 12 / 13 / 15 / 20 / 28 → text-11 … text-28 */
+  --text-11: 11px;
+  --text-11--line-height: 16px;
+  --text-12: 12px;
+  --text-12--line-height: 16px;
+  --text-13: 13px;
+  --text-13--line-height: 18px;
+  --text-15: 15px;
+  --text-15--line-height: 20px;
+  --text-20: 20px;
+  --text-20--line-height: 26px;
+  --text-28: 28px;
+  --text-28--line-height: 34px;
+
+  --radius-ctl: 4px;
+  --radius-panel: 6px;
+
+  --shadow-*: initial;
+  --shadow-pop: var(--shadow-pop);
+
+  --ease-out: var(--ease-out);
+  --animate-in-fade: kz-fade var(--dur) var(--ease-out);
+  --animate-in-slide: kz-slide-down var(--dur) var(--ease-out);
+  --animate-in-up: kz-slide-up 160ms var(--ease-out);
+  --animate-in-right: kz-slide-left 160ms var(--ease-out);
+  --animate-pulse-soft: kz-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes kz-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes kz-slide-down { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@keyframes kz-slide-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes kz-slide-left { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+@keyframes kz-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@keyframes kz-flash-up { from { background: var(--bull-soft); } to { background: transparent; } }
+@keyframes kz-flash-down { from { background: var(--bear-soft); } to { background: transparent; } }
+@keyframes kz-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+/* ── Base ── */
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    min-height: 100dvh;
+    background: var(--bg);
+    overflow-x: hidden;
+  }
+  *, ::before, ::after { border-color: var(--line); }
+  ::selection { background: var(--accent-soft); color: var(--text); }
+
+  h1, h2, h3, h4 { font-weight: 600; letter-spacing: -0.005em; }
+  code, kbd, samp, pre { font-family: var(--font-mono); }
+
+  :focus { outline: none; }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-radius: 3px;
+  }
+
+  input, select, textarea, button { font: inherit; color: inherit; }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type="number"] { -moz-appearance: textfield; }
+
+  /* thin, token-coloured scrollbars */
+  * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+  *::-webkit-scrollbar { width: 8px; height: 8px; }
+  *::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 4px; border: 2px solid transparent; background-clip: content-box; }
+  *::-webkit-scrollbar-track { background: transparent; }
+}
+
+/* ── Utilities shared by primitives and feature code ── */
+@layer utilities {
+  /* numbers: Plex Mono, tabular, slashed zero off, no ligatures */
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1, "zero" 0;
+    letter-spacing: -0.01em;
+  }
+  .label-caps {
+    font-size: 11px;
+    line-height: 16px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .hairline-b { box-shadow: inset 0 -1px 0 var(--line); }
+  .hairline-t { box-shadow: inset 0 1px 0 var(--line); }
+  .flash-up { animation: kz-flash-up 700ms var(--ease-out); }
+  .flash-down { animation: kz-flash-down 700ms var(--ease-out); }
+  .skeleton {
+    background: linear-gradient(90deg, var(--raised) 0%, var(--hover) 50%, var(--raised) 100%);
+    background-size: 200% 100%;
+    animation: kz-shimmer 1.4s linear infinite;
+  }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .safe-b { padding-bottom: env(safe-area-inset-bottom); }
+  .striped-band {
+    background-image: repeating-linear-gradient(135deg, var(--band) 0 6px, transparent 6px 12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}

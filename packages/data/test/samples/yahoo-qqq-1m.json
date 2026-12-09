@@ -1,0 +1,168 @@
+{
+ "chart": {
+  "result": [
+   {
+    "meta": {
+     "currency": "USD",
+     "symbol": "QQQ",
+     "exchangeName": "NMS",
+     "instrumentType": "ETF",
+     "firstTradeDate": 921076200,
+     "regularMarketTime": 1796394877,
+     "gmtoffset": -18000,
+     "timezone": "EST",
+     "exchangeTimezoneName": "America/New_York",
+     "regularMarketPrice": 512.33,
+     "chartPreviousClose": 511.2,
+     "previousClose": 511.2,
+     "scale": 3,
+     "priceHint": 2,
+     "currentTradingPeriod": {
+      "pre": {
+       "timezone": "EST",
+       "start": 1796374800,
+       "end": 1796394600,
+       "gmtoffset": -18000
+      },
+      "regular": {
+       "timezone": "EST",
+       "start": 1796394600,
+       "end": 1796418000,
+       "gmtoffset": -18000
+      },
+      "post": {
+       "timezone": "EST",
+       "start": 1796418000,
+       "end": 1796432400,
+       "gmtoffset": -18000
+      }
+     },
+     "tradingPeriods": {
+      "pre": [
+       [
+        {
+         "timezone": "EST",
+         "start": 1796374800,
+         "end": 1796394600,
+         "gmtoffset": -18000
+        }
+       ]
+      ],
+      "regular": [
+       [
+        {
+         "timezone": "EST",
+         "start": 1796394600,
+         "end": 1796418000,
+         "gmtoffset": -18000
+        }
+       ]
+      ],
+      "post": [
+       [
+        {
+         "timezone": "EST",
+         "start": 1796418000,
+         "end": 1796432400,
+         "gmtoffset": -18000
+        }
+       ]
+      ]
+     },
+     "dataGranularity": "1m",
+     "range": "1d",
+     "validRanges": [
+      "1d",
+      "5d",
+      "1mo"
+     ]
+    },
+    "timestamp": [
+     1796394300,
+     1796394360,
+     1796394420,
+     1796394480,
+     1796394540,
+     1796394600,
+     1796394660,
+     1796394720,
+     1796394780,
+     1796394840,
+     1796394877
+    ],
+    "indicators": {
+     "quote": [
+      {
+       "open": [
+        512.0,
+        512.1,
+        512.05,
+        null,
+        512.15,
+        512.25,
+        512.2,
+        512.3,
+        512.25,
+        512.35,
+        512.3
+       ],
+       "high": [
+        512.15,
+        512.15,
+        512.2,
+        null,
+        512.3,
+        512.3,
+        512.35,
+        512.35,
+        512.4,
+        512.4,
+        512.42
+       ],
+       "low": [
+        511.96,
+        512.01,
+        512.01,
+        null,
+        512.11,
+        512.16,
+        512.16,
+        512.21,
+        512.21,
+        512.26,
+        512.29
+       ],
+       "close": [
+        512.1,
+        512.05,
+        512.15,
+        null,
+        512.25,
+        512.2,
+        512.3,
+        512.25,
+        512.35,
+        512.3,
+        512.33
+       ],
+       "volume": [
+        1000,
+        1010,
+        1020,
+        null,
+        1040,
+        1050,
+        1060,
+        1070,
+        1080,
+        1090,
+        1090
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "error": null
+ }
+}
