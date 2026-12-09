@@ -32,7 +32,7 @@ const ENGINE_LOOKBACK = 10 * 24 * 60 * MINUTE;
 
 async function loadMarket(): Promise<DemoMarket> {
   try {
-    const res = await fetch('/api/demo/market', { cache: 'force-cache' });
+    const res = await fetch('/demo/market.json', { cache: 'force-cache' });
     if (res.ok) {
       type Compact = Array<[number, number, number, number, number, number]>;
       const j = (await res.json()) as { bars?: Partial<Record<Root, Compact>>; replayStart?: number; replayEnd?: number; label?: string };

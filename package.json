@@ -11,7 +11,8 @@
     "build": "npm run build -w @kz/web",
     "test": "vitest run",
     "typecheck": "tsc -b",
-    "lint": "npm run lint -w @kz/web"
+    "lint": "npm run lint -w @kz/web",
+    "demo-market": "tsx scripts/build-demo-market.ts"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
