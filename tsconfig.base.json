@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "lib": ["ES2022", "DOM", "DOM.Iterable"], "module": "ESNext", "moduleResolution": "Bundler",
+    "strict": true, "noUncheckedIndexedAccess": false, "esModuleInterop": true, "skipLibCheck": true,
+    "resolveJsonModule": true, "isolatedModules": true, "allowImportingTsExtensions": false, "noEmit": true,
+    "jsx": "preserve", "baseUrl": ".", "paths": { "@kz/core": ["packages/core/src"], "@kz/engine": ["packages/engine/src"], "@kz/data": ["packages/data/src"], "@kz/broker": ["packages/broker/src"] }
+  }
+}
