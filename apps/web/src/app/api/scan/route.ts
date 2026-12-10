@@ -15,9 +15,16 @@ const Body = z.object({ force: z.boolean().optional() }).partial();
 export async function POST(req: NextRequest) {
   try {
     if (isDemoServer()) return NextResponse.json({ error: 'Scanner is disabled in demo mode' }, { status: 503 });
-    if (!serverEnv.scanSecret) return NextResponse.json({ error: 'SCAN_SECRET is not configured' }, { status: 503 });
     const header = req.headers.get('x-scan-secret') ?? req.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ?? '';
-    if (!safeEqual(header, serverEnv.scanSecret)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    if (!header) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    if (serverEnv.scanSecret) {
+      if (!safeEqual(header, serverEnv.scanSecret)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    } else {
+      // The secret lives only in the database (generated there, relayed by pg_cron); ask it.
+      const { data, error } = await supabaseAdmin().rpc('kz_check_scan_secret', { p_secret: header });
+      if (error) throw error;
+      if (data !== true) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     const text = await req.text();
     const body = Body.parse(text ? JSON.parse(text) : {});
     const result = await runScan(supabaseAdmin(), { force: body.force });

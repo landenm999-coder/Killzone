@@ -1,7 +1,8 @@
 /** Web Push fan-out (VAPID, `web-push`). */
-import { sendNotification, setVapidDetails } from 'web-push';
+import { generateVAPIDKeys, sendNotification, setVapidDetails } from 'web-push';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { serverEnv } from './env';
+import { supabaseAdmin } from './supabase';
 
 export interface PushPayload {
   title: string;
@@ -15,16 +16,42 @@ export interface PushPayload {
 
 interface SubRow { id: string; endpoint: string; keys: { p256dh: string; auth: string } }
 
+/**
+ * VAPID keys: env vars if set, otherwise generated once and kept in the database (private schema,
+ * service role only), so no secret ever has to be copied by hand.
+ */
+let vapid: { publicKey: string; privateKey: string } | null = null;
+export async function getVapidKeys(): Promise<{ publicKey: string; privateKey: string }> {
+  if (vapid) return vapid;
+  if (serverEnv.vapidPublic && serverEnv.vapidPrivate) return (vapid = { publicKey: serverEnv.vapidPublic, privateKey: serverEnv.vapidPrivate });
+  const db = supabaseAdmin();
+  const read = async () => {
+    const { data, error } = await db.rpc('kz_get_config', { p_keys: ['vapid_public', 'vapid_private'] });
+    if (error) throw new Error(`read VAPID keys: ${error.message}`);
+    const m = (data ?? {}) as Record<string, string>;
+    return m.vapid_public && m.vapid_private ? { publicKey: m.vapid_public, privateKey: m.vapid_private } : null;
+  };
+  let keys = await read();
+  if (!keys) {
+    const k = generateVAPIDKeys();
+    const { error } = await db.rpc('kz_init_config', { p_values: { vapid_public: k.publicKey, vapid_private: k.privateKey } });
+    if (error) throw new Error(`store VAPID keys: ${error.message}`);
+    keys = await read(); // another instance may have won the race; use whatever is stored
+  }
+  if (!keys) throw new Error('VAPID keys unavailable');
+  return (vapid = keys);
+}
+
 let configured = false;
-function ensureVapid(): void {
+async function ensureVapid(): Promise<void> {
   if (configured) return;
-  if (!serverEnv.vapidPublic || !serverEnv.vapidPrivate) throw new Error('VAPID keys are not configured');
-  setVapidDetails(serverEnv.vapidSubject, serverEnv.vapidPublic, serverEnv.vapidPrivate);
+  const k = await getVapidKeys();
+  setVapidDetails(serverEnv.vapidSubject, k.publicKey, k.privateKey);
   configured = true;
 }
 
 export function pushConfigured(): boolean {
-  return !!serverEnv.vapidPublic && !!serverEnv.vapidPrivate;
+  return !!serverEnv.serviceKey || (!!serverEnv.vapidPublic && !!serverEnv.vapidPrivate);
 }
 
 /**
@@ -33,7 +60,7 @@ export function pushConfigured(): boolean {
  */
 export async function pushToUser(db: SupabaseClient, userId: string, payloads: PushPayload[]): Promise<{ sent: number; failed: number; removed: number }> {
   if (!payloads.length) return { sent: 0, failed: 0, removed: 0 };
-  ensureVapid();
+  await ensureVapid();
   const { data, error } = await db.from('push_subscriptions').select('id,endpoint,keys').eq('user_id', userId);
   if (error) throw new Error(`load push subscriptions: ${error.message}`);
   const subs = (data ?? []) as SubRow[];

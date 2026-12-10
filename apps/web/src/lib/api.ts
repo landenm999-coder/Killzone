@@ -306,7 +306,6 @@ export async function pushStatus(): Promise<'unsupported' | 'denied' | 'off' | '
   if (!pushSupported()) return 'unsupported';
   if (Notification.permission === 'denied') return 'denied';
   if (isDemo()) return demoStore.pushOn() && Notification.permission === 'granted' ? 'on' : 'off';
-  if (!publicEnv.vapidPublicKey) return 'unsupported';
   return (await currentPushSubscription()) ? 'on' : 'off';
 }
 
@@ -319,11 +318,12 @@ export async function enablePush(): Promise<void> {
     demoStore.setPushOn(true);
     return;
   }
-  if (!publicEnv.vapidPublicKey) throw new Error('Push is not configured on the server (NEXT_PUBLIC_VAPID_PUBLIC_KEY missing).');
   if (!reg) throw new Error('Service worker could not be registered.');
+  const vapidKey = publicEnv.vapidPublicKey || (await jsonFetch<{ publicKey: string }>('/api/push/key')).publicKey;
+  if (!vapidKey) throw new Error('Push is not configured on the server.');
   await navigator.serviceWorker.ready;
   const sub = (await reg.pushManager.getSubscription()) ??
-    (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(publicEnv.vapidPublicKey) }));
+    (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(vapidKey) }));
   await jsonFetch('/api/push/subscribe', { method: 'POST', body: JSON.stringify({ subscription: sub.toJSON(), ua: navigator.userAgent }) });
 }
 
