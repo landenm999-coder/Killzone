@@ -1,6 +1,39 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "baseUrl": ".", "plugins": [{ "name": "next" }],
-    "paths": { "@/*": ["./src/*"], "@kz/core": ["../../packages/core/src"], "@kz/engine": ["../../packages/engine/src"], "@kz/data": ["../../packages/data/src"], "@kz/broker": ["../../packages/broker/src"] } },
-  "include": ["next-env.d.ts", "src/**/*.ts", "src/**/*.tsx", ".next/types/**/*.ts"]
+  "compilerOptions": {
+    "baseUrl": ".",
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      "@kz/core": [
+        "../../packages/core/src"
+      ],
+      "@kz/engine": [
+        "../../packages/engine/src"
+      ],
+      "@kz/data": [
+        "../../packages/data/src"
+      ],
+      "@kz/broker": [
+        "../../packages/broker/src"
+      ]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    ".next/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "**/*.test.ts",
+    "**/*.test.tsx"
+  ]
 }
