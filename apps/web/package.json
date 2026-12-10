@@ -24,6 +24,14 @@
     "@kz/core": "*",
     "@kz/engine": "*",
     "@kz/data": "*",
-    "@kz/broker": "*"
+    "@kz/broker": "*",
+    "tailwindcss": "^4.3.5",
+    "@tailwindcss/postcss": "^4.3.5",
+    "postcss": "^8.5.34",
+    "typescript": "^5.9.3",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/web-push": "^3.6.4"
   }
 }
